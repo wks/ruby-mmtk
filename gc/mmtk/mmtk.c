@@ -1955,3 +1955,9 @@ rb_gc_impl_each_objects_foreign(void *objspace_ptr, int (*func)(void *, void *, 
 {
     /* With a single objspace no object lives in a foreign objspace. */
 }
+
+bool
+rb_gc_impl_gc_underlying_buffer_p(void)
+{
+    return true;
+}
