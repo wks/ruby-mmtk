@@ -65,6 +65,8 @@ bool mmtk_is_live_object(MMTk_ObjectReference object);
 
 bool mmtk_is_reachable(MMTk_ObjectReference object);
 
+bool mmtk_is_in_mmtk_spaces(MMTk_ObjectReference object);
+
 MMTk_Builder *mmtk_builder_default(void);
 
 void mmtk_init_binding(MMTk_Builder *builder,

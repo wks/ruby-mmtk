@@ -46,6 +46,10 @@ pub extern "C" fn mmtk_is_reachable(object: ObjectReference) -> bool {
     object.is_reachable()
 }
 
+#[unsafe(no_mangle)]
+pub extern "C" fn mmtk_is_in_mmtk_spaces(object: ObjectReference) -> bool {
+    memory_manager::is_in_mmtk_spaces(object)
+}
 // =============== Bootup ===============
 
 fn parse_env_var_with<T, F: FnOnce(&str) -> Option<T>>(key: &str, parse: F) -> Option<T> {

@@ -190,6 +190,7 @@ GC_IMPL_FN void rb_gc_impl_set_event_hook(void *objspace_ptr, const rb_event_fla
 GC_IMPL_FN void rb_gc_impl_copy_attributes(void *objspace_ptr, VALUE dest, VALUE obj);
 
 GC_IMPL_FN bool rb_gc_impl_gc_underlying_buffer_p(void);
+GC_IMPL_FN bool rb_gc_impl_buffer_in_gc_space_p(void *buffer);
 
 #undef GC_IMPL_FN
 

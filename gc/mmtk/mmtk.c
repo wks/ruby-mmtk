@@ -1961,3 +1961,9 @@ rb_gc_impl_gc_underlying_buffer_p(void)
 {
     return true;
 }
+
+bool
+rb_gc_impl_buffer_in_gc_space_p(void *ptr)
+{
+    return mmtk_is_in_mmtk_spaces(ptr);
+}
