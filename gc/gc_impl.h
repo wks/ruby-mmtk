@@ -191,6 +191,7 @@ GC_IMPL_FN void rb_gc_impl_copy_attributes(void *objspace_ptr, VALUE dest, VALUE
 
 GC_IMPL_FN bool rb_gc_impl_gc_underlying_buffer_p(void);
 GC_IMPL_FN bool rb_gc_impl_buffer_in_gc_space_p(void *buffer);
+GC_IMPL_FN bool rb_gc_impl_pin_object(VALUE obj);
 
 #undef GC_IMPL_FN
 

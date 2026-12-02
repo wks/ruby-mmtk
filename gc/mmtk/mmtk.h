@@ -123,6 +123,10 @@ void mmtk_register_pinning_obj(MMTk_ObjectReference obj);
 
 bool mmtk_is_pinned(MMTk_ObjectReference object);
 
+bool mmtk_pin_object(MMTk_ObjectReference object);
+
+bool mmtk_unpin_object(MMTk_ObjectReference object);
+
 void mmtk_object_reference_write_post(MMTk_Mutator *mutator, MMTk_ObjectReference object);
 
 void mmtk_register_wb_unprotected_object(MMTk_ObjectReference object);

@@ -190,7 +190,7 @@ fn mmtk_builder_default_parse_plan() -> PlanSelector {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn mmtk_builder_default() -> *mut MMTKBuilder {
-    let mut builder = MMTKBuilder::new_no_env_vars();
+    let mut builder = MMTKBuilder::new();
     builder.options.no_finalizer.set(true);
 
     if let Some(threads) = mmtk_builder_default_parse_threads()
@@ -404,6 +404,16 @@ pub extern "C" fn mmtk_register_pinning_obj(obj: ObjectReference) {
 #[unsafe(no_mangle)]
 pub extern "C" fn mmtk_is_pinned(object: ObjectReference) -> bool {
     memory_manager::is_pinned(object)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mmtk_pin_object(object: ObjectReference) -> bool {
+    memory_manager::pin_object(object)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn mmtk_unpin_object(object: ObjectReference) -> bool {
+    memory_manager::unpin_object(object)
 }
 
 // =============== Write barriers ===============

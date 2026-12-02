@@ -1965,5 +1965,18 @@ rb_gc_impl_gc_underlying_buffer_p(void)
 bool
 rb_gc_impl_buffer_in_gc_space_p(void *ptr)
 {
-    return mmtk_is_in_mmtk_spaces(ptr);
+    bool result = mmtk_is_in_mmtk_spaces(ptr);
+
+    // if (result) {
+    //     fprintf(stderr, "Pointer %p is in an MMTk space.\n", ptr);
+    // } else {
+    //     fprintf(stderr, "Pointer %p is NOT in any MMTk space!\n", ptr);
+    // }
+
+    return result;
+}
+
+bool rb_gc_impl_pin_object(VALUE obj)
+{
+    return mmtk_pin_object((MMTk_ObjectReference)obj);
 }
