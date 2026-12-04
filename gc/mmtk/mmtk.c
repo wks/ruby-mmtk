@@ -2063,5 +2063,7 @@ rb_gc_impl_mark_underlying_buffer(const void *ctx, void *buffer)
 
     VALUE obj = (VALUE)((uintptr_t)buffer - offsetof(struct mmtk_gc_buffer, payload));
 
-    rb_mmtk_call_object_closure(obj, true);
+    // `obj` is permanently pinned since it was allocated.
+    // We don't need to pin it now.
+    rb_mmtk_call_object_closure(obj, false);
 }
