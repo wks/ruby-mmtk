@@ -2014,6 +2014,9 @@ rb_gc_impl_new_underlying_buffer(VALUE owner, size_t n, size_t size)
 
     mmtk_pin_object((MMTk_ObjectReference)alloc_obj);
 
+    // Apply write barrier.  Remember the owner object.
+    mmtk_object_reference_write_post(ractor_cache->mutator, (MMTk_ObjectReference)owner);
+
     return buffer->payload;
 }
 
