@@ -32,6 +32,8 @@ typedef struct MMTk_BumpPointer {
 
 #define MMTk_GC_THREAD_KIND_WORKER 1
 
+#define MMTk_RB_MMTK_T_GC_BUFFER 23
+
 typedef struct MMTk_RubyBindingOptions {
     size_t suffix_size;
 } MMTk_RubyBindingOptions;

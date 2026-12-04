@@ -188,11 +188,13 @@ GC_IMPL_FN bool rb_gc_impl_live_object_p(void *objspace_ptr, const void *ptr);
 GC_IMPL_FN bool rb_gc_impl_garbage_object_p(void *objspace_ptr, VALUE obj);
 GC_IMPL_FN void rb_gc_impl_set_event_hook(void *objspace_ptr, const rb_event_flag_t event);
 GC_IMPL_FN void rb_gc_impl_copy_attributes(void *objspace_ptr, VALUE dest, VALUE obj);
-
+// Underlying buffers
 GC_IMPL_FN bool rb_gc_impl_gc_underlying_buffer_p(void);
+GC_IMPL_FN void *rb_gc_impl_new_underlying_buffer(VALUE owner, size_t n, size_t size);
+GC_IMPL_FN void *rb_gc_impl_realloc_underlying_buffer(VALUE owner, void *old_buffer, size_t old_n, size_t new_n, size_t size);
+GC_IMPL_FN void rb_gc_impl_free_underlying_buffer(void *buffer, size_t size);
 GC_IMPL_FN bool rb_gc_impl_buffer_in_gc_space_p(void *buffer);
-GC_IMPL_FN bool rb_gc_impl_pin_object(VALUE obj);
-
+GC_IMPL_FN void rb_gc_impl_mark_underlying_buffer(const void *ctx, void *buffer);
 #undef GC_IMPL_FN
 
 #endif

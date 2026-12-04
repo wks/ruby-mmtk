@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "mmtk.h"
 #include "ruby/assert.h"
 #include "ruby/atomic.h"
 #include "ruby/debug.h"
@@ -1962,6 +1963,82 @@ rb_gc_impl_gc_underlying_buffer_p(void)
     return true;
 }
 
+struct mmtk_gc_buffer {
+    VALUE flags;
+    char payload[];
+};
+
+static const int RB_MMTK_T_GC_BUFFER = 0x17; // Not used by any ruby_value_type.
+
+void *
+rb_gc_impl_new_underlying_buffer(VALUE owner, size_t n, size_t size)
+{
+    struct objspace *objspace = rb_gc_get_objspace();
+    struct MMTk_ractor_cache *ractor_cache = rb_gc_get_ractor_newobj_cache();
+
+    size_t payload_size = n * size;
+    // Payload plus mmtk_gc_buffer header.
+    size_t object_size = payload_size + sizeof(struct mmtk_gc_buffer);
+    // Add an object size field before the object.
+    size_t headers_size = sizeof(size_t) + sizeof(struct mmtk_gc_buffer);
+    size_t total_size = rb_mmtk_align_obj_size(headers_size+ payload_size);
+    MMTk_AllocationSemantics semantics = total_size > objspace->max_non_los_default_alloc_bytes
+        ? MMTK_ALLOCATION_SEMANTICS_LOS
+        : MMTK_ALLOCATION_SEMANTICS_DEFAULT;
+
+    VALUE *alloc_obj = semantics == MMTK_ALLOCATION_SEMANTICS_DEFAULT
+        ? (VALUE *)rb_mmtk_alloc_fast_path(objspace, ractor_cache, total_size, MMTk_MIN_OBJ_ALIGN)
+        : NULL;
+    if (!alloc_obj) {
+        alloc_obj = mmtk_alloc(ractor_cache->mutator, total_size, MMTk_MIN_OBJ_ALIGN, 0, semantics);
+
+        // On heap exhaustion raise NoMemoryError.
+        if (RB_UNLIKELY(alloc_obj == NULL)) {
+            rb_memerror();
+        }
+    }
+
+    alloc_obj++;
+    alloc_obj[-1] = object_size;
+
+    struct mmtk_gc_buffer *buffer = (struct mmtk_gc_buffer*)alloc_obj;
+    buffer->flags = RB_MMTK_T_GC_BUFFER;
+
+    if (semantics == MMTK_ALLOCATION_SEMANTICS_LOS || ractor_cache->bump_pointer == NULL) {
+        mmtk_post_alloc(ractor_cache->mutator, (void*)alloc_obj, total_size, semantics);
+    }
+    else {
+        // We can use the post alloc fast path if we're using Immix bump pointer allocator
+        mmtk_post_alloc_fast_immix(objspace, ractor_cache, (uintptr_t)alloc_obj);
+    }
+
+    mmtk_pin_object((MMTk_ObjectReference)alloc_obj);
+
+    return buffer->payload;
+}
+
+void *
+rb_gc_impl_realloc_underlying_buffer(VALUE owner, void *old_buffer, size_t old_n, size_t new_n, size_t size)
+{
+    size_t copy_n = old_n < new_n ? old_n : new_n;
+    size_t copy_size = copy_n * size;
+    void *new_buffer = rb_gc_impl_new_underlying_buffer(owner, new_n, size);
+    memcpy(new_buffer, old_buffer, copy_size);
+    return new_buffer;
+}
+
+void
+rb_gc_impl_free_underlying_buffer(void *buffer, size_t size)
+{
+    if (rb_gc_impl_buffer_in_gc_space_p(buffer)) {
+        // Do nothing if buffer is managed by GC.
+        return;
+    }
+
+    xfree_sized(buffer, size);
+}
+
+
 bool
 rb_gc_impl_buffer_in_gc_space_p(void *ptr)
 {
@@ -1976,7 +2053,15 @@ rb_gc_impl_buffer_in_gc_space_p(void *ptr)
     return result;
 }
 
-bool rb_gc_impl_pin_object(VALUE obj)
+void
+rb_gc_impl_mark_underlying_buffer(const void *ctx, void *buffer)
 {
-    return mmtk_pin_object((MMTk_ObjectReference)obj);
+    if (!rb_gc_impl_buffer_in_gc_space_p(buffer)) {
+        // Do nothing if buffer is not managed by GC.
+        return;
+    }
+
+    VALUE obj = (VALUE)((uintptr_t)buffer - offsetof(struct mmtk_gc_buffer, payload));
+
+    rb_mmtk_call_object_closure(obj, true);
 }

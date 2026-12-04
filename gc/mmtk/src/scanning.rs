@@ -42,6 +42,13 @@ impl Scanning<Ruby> for VMScanning {
             mmtk::memory_manager::is_mmtk_object(object.to_raw_address()).is_some(),
             "Not an MMTk object: {object}",
         );
+
+        let flags = unsafe { object.to_raw_address().load::<usize>() };
+        if flags == crate::abi::RB_MMTK_T_GC_BUFFER {
+            // Don't call gc_mark_children to scan GC buffer.
+            return;
+        }
+
         let gc_tls = unsafe { GCThreadTLS::from_vwt_check(tls) };
         let visit_object = |_worker, target_object: ObjectReference, pin| {
             trace!(

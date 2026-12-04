@@ -11,6 +11,8 @@ pub const MIN_OBJ_ALIGN: usize = 8; // Even on 32-bit machine.  A Ruby object is
 
 pub const GC_THREAD_KIND_WORKER: libc::c_int = 1;
 
+pub const RB_MMTK_T_GC_BUFFER: usize = 0x17;
+
 const HIDDEN_SIZE_MASK: usize = 0x0000FFFFFFFFFFFF;
 
 // An opaque type for the C counterpart.
