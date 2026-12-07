@@ -96,6 +96,13 @@ struct MMTk_final_job {
     } as;
 };
 
+struct mmtk_gc_buffer {
+    VALUE flags;
+    char payload[];
+};
+
+static const int RB_MMTK_T_GC_BUFFER = 0x17; // Not used by any ruby_value_type.
+
 #ifdef RB_THREAD_LOCAL_SPECIFIER
 RB_THREAD_LOCAL_SPECIFIER struct MMTk_GCThreadTLS *rb_mmtk_gc_thread_tls;
 
@@ -1346,6 +1353,10 @@ each_object(struct objspace *objspace, int (*func)(VALUE, void *), void *data)
     rb_darray_foreach(objs, i, obj_ptr) {
         if (!mmtk_is_mmtk_object((MMTk_ObjectReference)*obj_ptr)) continue;
 
+        if (*(VALUE*)(*obj_ptr) == (VALUE)RB_MMTK_T_GC_BUFFER) {
+            continue;
+        }
+
         if (func(*obj_ptr, data) != 0) {
             break;
         }
@@ -1962,13 +1973,6 @@ rb_gc_impl_gc_underlying_buffer_p(void)
 {
     return true;
 }
-
-struct mmtk_gc_buffer {
-    VALUE flags;
-    char payload[];
-};
-
-static const int RB_MMTK_T_GC_BUFFER = 0x17; // Not used by any ruby_value_type.
 
 void *
 rb_gc_impl_new_underlying_buffer(VALUE owner, size_t n, size_t size)
