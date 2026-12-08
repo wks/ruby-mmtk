@@ -1070,6 +1070,7 @@ obj_need_obj_free_p(VALUE obj)
       case T_OBJECT:
       case T_SYMBOL:
         return false;
+      case T_STRING:
       case T_ARRAY:
         return !elide_buffer_objfree;
       case T_IMEMO: {
