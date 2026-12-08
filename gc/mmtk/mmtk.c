@@ -103,6 +103,9 @@ struct mmtk_gc_buffer {
 
 static const int RB_MMTK_T_GC_BUFFER = 0x17; // Not used by any ruby_value_type.
 
+// Set via env var RUBY_MMTK_ELIDE_BUFFER_OBJFREE=0
+static bool elide_buffer_objfree = true;
+
 #ifdef RB_THREAD_LOCAL_SPECIFIER
 RB_THREAD_LOCAL_SPECIFIER struct MMTk_GCThreadTLS *rb_mmtk_gc_thread_tls;
 
@@ -605,6 +608,12 @@ static void gc_run_finalizers(void *data);
 void
 rb_gc_impl_objspace_init(void *objspace_ptr)
 {
+    const char *elide_buffer_objfree_str = getenv("RUBY_MMTK_ELIDE_BUFFER_OBJFREE");
+    if (elide_buffer_objfree_str != NULL && strcmp(elide_buffer_objfree_str, "0") == 0) {
+        fprintf(stderr, "[ruby-mmtk] Not eliding obj_free for underlying buffers!\n");
+        elide_buffer_objfree = false;
+    }
+
     struct objspace *objspace = objspace_ptr;
 
     /* The objspace is a singleton (see rb_gc_impl_objspace_alloc).  A re-init must
@@ -1001,6 +1010,8 @@ obj_need_obj_free_p(VALUE obj)
       case T_COMPLEX:
       case T_OBJECT:
         return false;
+      case T_ARRAY:
+        return !elide_buffer_objfree;
       default:
         return true;
     }
