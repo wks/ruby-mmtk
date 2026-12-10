@@ -1074,6 +1074,7 @@ obj_need_obj_free_p(VALUE obj)
         return false;
       case T_STRING:
       case T_ARRAY:
+      case T_STRUCT:
         return !elide_buffer_objfree;
       case T_IMEMO: {
         switch (imemo_type(obj)) {
